@@ -8,13 +8,12 @@
 <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-{% from "_icons.html" import icon %}
 <a class="skip-link" href="#content">Skip to content</a>
 <header class="site-header"><nav class="shell" aria-label="Main navigation">
-<a class="brand" href="{{ url_for('dashboard') }}"><span class="logo">{{ icon("logo") }}</span>IT Help Desk Lab</a>
+<a class="brand" href="{{ url_for('dashboard') }}">IT Help Desk Lab</a>
 <div class="nav-links">
 <a href="{{ url_for('dashboard') }}" {% if request.endpoint == 'dashboard' %}aria-current="page"{% endif %}>Dashboard</a>
-<a class="button" href="{{ url_for('new_ticket') }}" {% if request.endpoint == 'new_ticket' %}aria-current="page"{% endif %}>{{ icon("plus") }}New ticket</a>
+<a class="button" href="{{ url_for('new_ticket') }}">New ticket</a>
 </div>
 </nav></header>
 <main class="shell" id="content">{% block content %}{% endblock %}</main>

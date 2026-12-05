@@ -1,19 +1,16 @@
 {% extends "base.html" %}
-{% from "_icons.html" import icon %}
 {% block title %}New ticket{% endblock %}
 {% block content %}
-<a class="back" href="{{ url_for('dashboard') }}">{{ icon("back") }}Ticket queue</a>
+<a class="back" href="{{ url_for('dashboard') }}">← Ticket queue</a>
 <div class="page-head">
-<div>
 <h1>New ticket</h1>
 <p class="intro">Record the issue and choose its initial priority.</p>
-</div>
 </div>
 <section class="panel narrow">
 {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
 <form class="stack" method="post">
-<label>Issue title <input name="title" required maxlength="120" placeholder="e.g. Projector not turning on in Room 2" value="{{ form.get('title', '') }}"></label>
-<label>Description <textarea name="description" required maxlength="3000" rows="5" placeholder="What happened, who is affected, and anything you already tried.">{{ form.get('description', '') }}</textarea></label>
+<label>Issue title <input name="title" required maxlength="120" value="{{ form.get('title', '') }}"></label>
+<label>Description <textarea name="description" required maxlength="3000" rows="5">{{ form.get('description', '') }}</textarea></label>
 <div class="fields">
 <label>Category <select name="category" required>
 <option value="">Choose a category</option>
@@ -24,8 +21,8 @@
 {% for option in priorities %}<option {% if form.get('priority') == option %}selected{% endif %}>{{ option }}</option>{% endfor %}
 </select></label>
 </div>
-<p class="hint" id="priority-help"><strong>Critical</strong> blocks many people · <strong>High</strong> blocks one person or team · <strong>Medium</strong> has a workaround · <strong>Low</strong> can wait.</p>
-<div class="actions"><button type="submit">Create ticket</button><a class="ghost" href="{{ url_for('dashboard') }}">Cancel</a></div>
+<p class="hint" id="priority-help">Critical: many people blocked. High: one person or team blocked. Medium: a workaround exists. Low: can wait.</p>
+<div class="actions"><button type="submit">Create ticket</button><a class="plain" href="{{ url_for('dashboard') }}">Cancel</a></div>
 </form>
 </section>
 {% endblock %}
