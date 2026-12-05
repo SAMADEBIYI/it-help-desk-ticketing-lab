@@ -1,9 +1,30 @@
 import os
 import sqlite3
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from flask import Flask, abort, g, redirect, render_template, request, url_for
+
+SCHEMA = """
+    CREATE TABLE IF NOT EXISTS tickets (
+        id INTEGER PRIMARY KEY,
+        title TEXT NOT NULL,
+        description TEXT NOT NULL,
+        category TEXT NOT NULL,
+        priority TEXT NOT NULL,
+        status TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS history (
+        id INTEGER PRIMARY KEY,
+        ticket_id INTEGER NOT NULL REFERENCES tickets(id),
+        event TEXT NOT NULL,
+        note TEXT NOT NULL,
+        created_at TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS lab_metadata (key TEXT PRIMARY KEY);
+"""
 
 CATEGORIES = ("Hardware", "Software", "Network")
 PRIORITIES = ("Critical", "High", "Medium", "Low")
@@ -24,7 +45,7 @@ SAMPLES = (
 
 
 def timestamp():
-    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+    return datetime.now(UTC).isoformat(timespec="seconds")
 
 
 def create_app(test_config=None):
@@ -35,9 +56,12 @@ def create_app(test_config=None):
 
     def database():
         if "db" not in g:
-            g.db = sqlite3.connect(app.config["DATABASE"])
+            path = app.config["DATABASE"]
+            Path(path).parent.mkdir(parents=True, exist_ok=True)
+            g.db = sqlite3.connect(path)
             g.db.row_factory = sqlite3.Row
             g.db.execute("PRAGMA foreign_keys = ON")
+            g.db.executescript(SCHEMA)
         return g.db
 
     @app.teardown_appcontext
@@ -49,27 +73,7 @@ def create_app(test_config=None):
     @app.cli.command("init-db")
     def init_db():
         """Create the database tables."""
-        Path(app.config["DATABASE"]).parent.mkdir(parents=True, exist_ok=True)
-        database().executescript("""
-            CREATE TABLE IF NOT EXISTS tickets (
-                id INTEGER PRIMARY KEY,
-                title TEXT NOT NULL,
-                description TEXT NOT NULL,
-                category TEXT NOT NULL,
-                priority TEXT NOT NULL,
-                status TEXT NOT NULL,
-                created_at TEXT NOT NULL,
-                updated_at TEXT NOT NULL
-            );
-            CREATE TABLE IF NOT EXISTS history (
-                id INTEGER PRIMARY KEY,
-                ticket_id INTEGER NOT NULL REFERENCES tickets(id),
-                event TEXT NOT NULL,
-                note TEXT NOT NULL,
-                created_at TEXT NOT NULL
-            );
-            CREATE TABLE IF NOT EXISTS lab_metadata (key TEXT PRIMARY KEY);
-        """)
+        database().executescript(SCHEMA)
         print("Database ready.")
 
     def log_event(db, ticket_id, event, note, when):
@@ -97,6 +101,10 @@ def create_app(test_config=None):
                 for ticket in SAMPLES:
                     insert_ticket(db, *ticket)
         print("Demo tickets loaded." if inserted.rowcount else "Demo tickets already loaded.")
+
+    @app.errorhandler(404)
+    def not_found(_error):
+        return render_template("404.html"), 404
 
     @app.context_processor
     def choices():

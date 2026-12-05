@@ -36,7 +36,7 @@ python -m flask --app app seed-demo
 python -m flask --app app run --host 127.0.0.1
 ```
 
-Open http://127.0.0.1:5000. The optional seed command adds a Wi-Fi outage, a reception printer failure, and an account lockout. You can repeat the command safely.
+Open http://127.0.0.1:5000. If port 5000 is already taken (the macOS AirPlay Receiver uses it), add `--port 5001` to the run command and open http://127.0.0.1:5001 instead. The optional seed command adds a Wi-Fi outage, a reception printer failure, and an account lockout. You can repeat the command safely.
 
 - Use **New ticket** to log an issue with its category and priority.
 - Open a ticket to change priority, move it through triage and resolution, or reopen it. Add a note when resolving a ticket. The activity timeline records updates.

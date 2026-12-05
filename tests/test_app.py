@@ -75,3 +75,15 @@ def test_resolved_ticket_can_only_reopen(client):
 def test_html_is_escaped(client):
     new_ticket(client, title="<script>alert(1)</script>")
     assert "<script>alert(1)</script>" not in client.get("/").get_data(as_text=True)
+
+
+def test_works_without_init_db(tmp_path):
+    app = create_app({"TESTING": True, "DATABASE": str(tmp_path / "fresh" / "db.sqlite")})
+    client = app.test_client()
+    assert client.get("/").status_code == 200
+    assert new_ticket(client).status_code == 303
+
+
+def test_not_found_page_uses_site_layout(client):
+    page = client.get("/tickets/9999").get_data(as_text=True)
+    assert "Page not found" in page and "IT Help Desk Lab" in page
