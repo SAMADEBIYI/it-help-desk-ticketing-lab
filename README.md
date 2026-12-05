@@ -26,3 +26,10 @@ Open http://127.0.0.1:5000. The optional seed command adds a Wi-Fi outage, a rec
 - Open a ticket to change priority, move it through triage and resolution, or reopen it. Add a note when resolving a ticket. The activity timeline records updates.
 - The dashboard counts both Open and In progress tickets in its active totals. The queue can be filtered by category, priority, and status.
 - Tickets are stored in `instance/helpdesk.sqlite` by default. The Flask app is a loopback lab with no sign-in.
+
+## Run tests
+
+```sh
+python -m pip install pytest
+python -m pytest
+```
