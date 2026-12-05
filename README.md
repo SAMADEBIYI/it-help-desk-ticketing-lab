@@ -2,6 +2,22 @@
 
 A Flask and SQLite lab for logging, prioritizing, filtering, and resolving IT incidents.
 
+## Screenshots
+
+The dashboard shows active ticket counts, a category and priority breakdown, and a filterable queue.
+
+![Ticket dashboard](docs/screenshots/dashboard.png)
+
+Each ticket has its details, an activity history, and a form to change status or priority.
+
+![Ticket detail page](docs/screenshots/ticket-detail.png)
+
+<p>
+<img src="docs/screenshots/new-ticket.png" alt="New ticket form" width="64%">
+&nbsp;
+<img src="docs/screenshots/mobile.png" alt="Dashboard on a phone" width="30%">
+</p>
+
 ## Run locally
 
 Use Python 3.11 or newer. Run these commands from the project root.
