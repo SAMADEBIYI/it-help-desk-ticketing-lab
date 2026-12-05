@@ -1,15 +1,11 @@
 {% extends "base.html" %}
-{% from "_icons.html" import icon, status_pill, priority_pill %}
+{% from "_macros.html" import status_pill, priority_pill %}
 {% block title %}Ticket #{{ ticket.id }}{% endblock %}
 {% block content %}
-<a class="back" href="{{ url_for('dashboard') }}">{{ icon("back") }}Ticket queue</a>
+<a class="back" href="{{ url_for('dashboard') }}">← Ticket queue</a>
 <p class="ticket-id">Ticket #{{ ticket.id }}</p>
 <h1>{{ ticket.title }}</h1>
-<div class="meta">
-{{ status_pill(ticket.status) }}
-{{ priority_pill(ticket.priority) }}
-<span class="pill neutral">{{ icon(ticket.category) }}{{ ticket.category }}</span>
-</div>
+<p class="meta">{{ status_pill(ticket.status) }}<span class="sep">·</span>{{ priority_pill(ticket.priority) }} priority<span class="sep">·</span>{{ ticket.category }}</p>
 <div class="detail-grid">
 <div>
 <section class="panel">
@@ -32,7 +28,7 @@
 </ol>
 </section>
 </div>
-<section class="panel sticky">
+<section class="panel">
 <h2>Update ticket</h2>
 {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
 <form method="post" class="stack">
@@ -42,9 +38,9 @@
 <label>Priority <select name="priority">
 {% for option in priorities %}<option {% if ticket.priority == option %}selected{% endif %}>{{ option }}</option>{% endfor %}
 </select></label>
-<label>Activity note <textarea name="note" maxlength="2000" rows="4" aria-describedby="note-help" placeholder="What changed or what fixed it?">{{ note|default('') }}</textarea></label>
+<label>Activity note <textarea name="note" maxlength="2000" rows="4" aria-describedby="note-help">{{ note|default('') }}</textarea></label>
 <p class="hint" id="note-help">Add a note describing the fix when resolving a ticket.</p>
-<div><button type="submit" class="wide">Save update</button></div>
+<div><button type="submit">Save update</button></div>
 </form>
 </section>
 </div>

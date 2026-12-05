@@ -1,0 +1,7 @@
+{% macro status_pill(status) -%}
+<span class="status status-{{ status|lower|replace(' ', '-') }}"><i aria-hidden="true"></i>{{ status }}</span>
+{%- endmacro %}
+
+{% macro priority_pill(priority) -%}
+<span class="priority priority-{{ priority|lower }}">{{ priority }}</span>
+{%- endmacro %}
