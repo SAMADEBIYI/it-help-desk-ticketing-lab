@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Not found{% endblock %}
+{% block content %}
+<div class="page-head">
+<h1>Page not found</h1>
+<p class="intro">That ticket or page does not exist.</p>
+</div>
+<p><a href="{{ url_for('dashboard') }}">Back to the ticket queue</a></p>
+{% endblock %}
