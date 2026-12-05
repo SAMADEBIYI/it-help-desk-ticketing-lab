@@ -1,30 +1,53 @@
 {% extends "base.html" %}
+{% from "_icons.html" import icon, status_pill, priority_pill %}
 {% block content %}
+<div class="page-head">
+<div>
 <h1>Ticket dashboard</h1>
 <p class="intro">Review the queue and prioritize outstanding incidents.</p>
+</div>
+</div>
+
 <div class="metrics">
-  <section><span>Active tickets</span><strong>{{ active }}</strong></section>
+  <section class="metric metric-primary">
+    <span class="metric-icon">{{ icon("active") }}</span>
+    <div><span class="metric-label">Active tickets</span><strong>{{ active }}</strong></div>
+  </section>
   {% for category in categories %}
-  <section><span>{{ category }}</span><strong>{{ category_totals[category] }}</strong></section>
+  <section class="metric">
+    <span class="metric-icon">{{ icon(category) }}</span>
+    <div><span class="metric-label">{{ category }}</span><strong>{{ category_totals[category] }}</strong></div>
+  </section>
   {% endfor %}
 </div>
+
 <section class="panel">
+<div class="panel-head">
 <h2>Active tickets by category and priority</h2>
-<p class="muted">Includes open and in-progress tickets.</p>
-<div class="scroll"><table>
+<p class="muted">Includes open and in-progress tickets. Darker cells need more attention.</p>
+</div>
+{% set peak = counts.values()|max if counts else 0 %}
+<div class="scroll"><table class="matrix">
 <thead><tr><th scope="col">Category</th>{% for priority in priorities %}<th scope="col">{{ priority }}</th>{% endfor %}</tr></thead>
 <tbody>{% for category in categories %}
-<tr><th scope="row">{{ category }}</th>{% for priority in priorities %}
-<td>{{ counts.get((category, priority), 0) }}</td>{% endfor %}</tr>
+<tr><th scope="row"><span class="row-label">{{ icon(category) }}{{ category }}</span></th>{% for priority in priorities %}
+{% set n = counts.get((category, priority), 0) %}
+<td><span class="cell {% if n %}hot{% else %}zero{% endif %}" style="--heat: {{ ((n / peak) if peak else 0)|round(2) }}">{{ n }}</span></td>{% endfor %}</tr>
 {% endfor %}</tbody>
 </table></div>
 </section>
+
 <section class="panel">
+<div class="panel-head row">
+<div>
 <h2>Ticket queue</h2>
+<p class="muted">{{ tickets|length }} ticket{{ '' if tickets|length == 1 else 's' }} in this view</p>
+</div>
+</div>
 <form method="get" class="filters">
 {% for field, options in [('category', categories), ('priority', priorities), ('status', statuses)] %}
 <label>{{ field|title }}
-<select name="{{ field }}">
+<select name="{{ field }}" onchange="this.form.requestSubmit()">
 <option value="">All</option>
 {% for option in options %}
 <option {% if filters[field] == option %}selected{% endif %}>{{ option }}</option>
@@ -32,21 +55,24 @@
 </select></label>
 {% endfor %}
 <button type="submit">Apply filters</button>
-<a href="{{ url_for('dashboard') }}">Clear</a>
+{% if filters.values()|select|list %}<a class="ghost" href="{{ url_for('dashboard') }}">Clear</a>{% endif %}
 </form>
 {% if tickets %}
-<div class="scroll"><table>
-<thead><tr>{% for label in ['Ticket', 'Category', 'Priority', 'Status'] %}<th scope="col">{{ label }}</th>{% endfor %}</tr></thead>
+<div class="scroll"><table class="queue">
+<thead><tr>{% for label in ['Ticket', 'Category', 'Priority', 'Status', 'Updated'] %}<th scope="col">{{ label }}</th>{% endfor %}</tr></thead>
 <tbody>
 {% for ticket in tickets %}
 <tr>
-<td><a href="{{ url_for('ticket_detail', ticket_id=ticket.id) }}"><span class="muted">#{{ ticket.id }}</span> {{ ticket.title }}</a></td>
-<td>{{ ticket.category }}</td>
-<td><span class="badge {{ ticket.priority|lower }}">{{ ticket.priority }}</span></td>
-<td>{{ ticket.status }}</td>
+<td><a class="ticket-link" href="{{ url_for('ticket_detail', ticket_id=ticket.id) }}"><span class="ticket-num">#{{ ticket.id }}</span>{{ ticket.title }}</a></td>
+<td><span class="row-label">{{ icon(ticket.category) }}{{ ticket.category }}</span></td>
+<td>{{ priority_pill(ticket.priority) }}</td>
+<td>{{ status_pill(ticket.status) }}</td>
+<td><time datetime="{{ ticket.updated_at }}">{{ ticket.updated_at[:10] }}</time></td>
 </tr>
 {% endfor %}
 </tbody></table></div>
-{% else %}<p>No tickets match this view.</p>{% endif %}
+{% else %}
+<div class="empty">{{ icon("empty") }}<p><strong>No tickets match this view.</strong></p><p class="muted">Try clearing a filter or log a new ticket.</p></div>
+{% endif %}
 </section>
 {% endblock %}
