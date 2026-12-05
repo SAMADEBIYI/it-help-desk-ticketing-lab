@@ -1,5 +1,7 @@
 # IT Help Desk Ticketing Lab
 
+[![Tests](https://github.com/SAMADEBIYI/it-help-desk-ticketing-lab/actions/workflows/tests.yml/badge.svg)](https://github.com/SAMADEBIYI/it-help-desk-ticketing-lab/actions/workflows/tests.yml)
+
 A Flask and SQLite lab for logging, prioritizing, filtering, and resolving IT incidents.
 
 ## Screenshots
